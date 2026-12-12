@@ -133,7 +133,9 @@ find_src_dir() {
   fi
   local tmp="/tmp/klavierstudio-src"
   rm -rf "$tmp"; mkdir -p "$tmp"
-  msg_info "Lade KlavierStudio-Quellen von GitHub …"
+  # WICHTIG: Meldung auf stderr – stdout wird vom Aufrufer als Rückgabepfad gelesen,
+  # eine Info-Zeile darin würde den Pfad verderben.
+  msg_info "Lade KlavierStudio-Quellen von GitHub …" >&2
   if command -v git >/dev/null 2>&1; then
     git clone --depth 1 https://github.com/HatchetMan111/KlavierStudioServer.git "$tmp/repo" >/dev/null 2>&1 \
       && { echo "$tmp/repo"; return 0; }
