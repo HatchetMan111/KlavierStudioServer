@@ -182,11 +182,13 @@ confirm() {
 run_inner() {
   local src="$1"
   msg_info "Übertrage Dateien in den Container und starte Installation …"
-  pct exec "$CT_ID" -- mkdir -p /root/klavierstudio-src/install /root/klavierstudio-src/web /root/klavierstudio-src/systemd
+  pct exec "$CT_ID" -- mkdir -p /root/klavierstudio-src/install /root/klavierstudio-src/web /root/klavierstudio-src/systemd /root/klavierstudio-src/upload
   pct push "$CT_ID" "$src/install/klavierstudio-inner.sh" /root/klavierstudio-src/install/klavierstudio-inner.sh --perms 0755
   pct push "$CT_ID" "$src/web/index.html" /root/klavierstudio-src/web/index.html --perms 0644
   pct push "$CT_ID" "$src/web/nginx-klavierstudio.conf" /root/klavierstudio-src/web/nginx-klavierstudio.conf --perms 0644
   pct push "$CT_ID" "$src/systemd/chordflask.service" /root/klavierstudio-src/systemd/chordflask.service --perms 0644
+  pct push "$CT_ID" "$src/systemd/klavierstudio-upload.service" /root/klavierstudio-src/systemd/klavierstudio-upload.service --perms 0644
+  pct push "$CT_ID" "$src/upload/klavierstudio-upload.py" /root/klavierstudio-src/upload/klavierstudio-upload.py --perms 0755
   pct exec "$CT_ID" -- bash -c "chmod +x /root/klavierstudio-src/install/klavierstudio-inner.sh"
   pct exec "$CT_ID" -- bash -c "TZ='$TZ_NAME' CF_PORT='$CF_PORT' bash /root/klavierstudio-src/install/klavierstudio-inner.sh 2>&1 | tee /var/log/klavierstudio-setup.log"
 }

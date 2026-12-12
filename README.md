@@ -12,16 +12,36 @@ Ein LXC zum Klavier lernen mit zwei Werkzeugen in einem Ablauf:
    auf dem Touch-Klavier. *(Open Source, MIT – github.com/ZaneH/piano-trainer; die hier
    genutzte React-Webversion wird beim Install gebaut, keine Desktop-App nötig)*
 
-Dazu eine **Startseite unter `/`** (mobil + Desktop optimiert), die beide Apps verlinkt.
+Dazu eine **Startseite unter `/`** (mobil + Desktop optimiert), die beide Apps verlinkt
+und die ganze Benutzung erklärt, plus ein **Upload-Service (Port 5001)**: Songs kann man
+einfach per Browser (Drag & Drop oder Dateiauswahl) auf den Server laden – ChordFlask selbst
+kann nur Server-Verzeichnisse durchsuchen und hat **keinen** Upload.
 
-## Workflow: So lernst du einen Song
+## Am besten so nutzen (Workflow)
 
-1. **ChordFlask:** Song in `/srv/music` legen, in der Web-Oberfläche öffnen, Analyse laufen lassen,
-   Akkordfolge ablesen – bei Bedarf mit *Transpose* auf weiße Tasten umschreiben.
-2. **Piano Trainer:** Diese Akkorde einzeln üben (Modus *Chords*, z.B. Tonleiter C-Dur),
-   bis die Finger sie blind finden. Tasten leuchten auf, MIDI-Keyboard meldet zurück.
-3. **ChordFlask:** Song abspielen und mitspielen – Akkorde laufen im Takt durchs Raster.
-   Schwierige Stellen mit **A**/**B** markieren und loopen.
+1. **Song hochladen:** Auf der Startseite die Datei ins Upload-Feld ziehen oder auswählen
+   (MP3/MP4/WebM, Mehrfachauswahl möglich). Sie landet in `/srv/music` auf dem Server.
+   *(Alternativ per `pct push`/SCP direkt in `/srv/music` legen.)*
+2. **Analysieren (ChordFlask, Port 5000):** In der Oberfläche den Wurzelordner (*Roots*)
+   wählen, Musikordner öffnen, Datei anklicken. Die Analyse (Akkordfolge + Beat-Raster)
+   startet automatisch – erst abspielen, wenn der Status „fertig“ zeigt. Akkordfolge
+   ablesen, bei Bedarf mit *Transpose* auf weiße Tasten (C, Am, F, G …) umschreiben,
+   falsch erkannte Akkorde per *Edit* korrigieren.
+3. **Akkorde üben (Piano Trainer, `/trainer/`):** Tonleiter *C-Dur*, Modus *Chords*.
+   Die Ziel-Tasten leuchten auf – am echten Klavier nachspielen (MIDI) oder aufs
+   Touch-Klavier tippen, bis die Griffe blind sitzen. Fortgeschritten: *Hard Mode* an
+   (Vorschau aus, auswendig spielen).
+4. **Mitspielen (ChordFlask):** Song abspielen, Akkorde laufen im Takt durchs Raster.
+   Schwierige Stellen mit **A**/**B** markieren und loopen. 20 Minuten täglich sind
+   besser als einmal pro Woche.
+
+**Geräte-Tipps:** Ohne Hardware funktioniert alles über das Touch-Klavier des Trainers.
+Mit E-Piano: per USB-C-Adapter/Bluetooth ans Gerät, im **Chrome (Android)** öffnen und
+MIDI-Erlaubnis geben – dafür wird eine **HTTPS**-Adresse gebraucht (z.B. Tailscale Serve
+auf die Ports 80/5000/5001), die reine LAN-IP per HTTP reicht für Web MIDI nicht.
+Ein akustisches Klavier hat keine MIDI-Schnittstelle; der Trainer hört nicht über das
+Mikrofon zu. Die Startseite enthält diese Hinweise plus eine Fehler-Hilfe (FAQ) direkt
+in der Oberfläche.
 
 ## Installation
 
@@ -55,7 +75,8 @@ Unprivilegierter LXC, DHCP. Die Installation dauert je nach Internetverbindung
 |---|---|---|
 | ChordFlask (Flask) | `/opt/chordflask/repo`, venv in `/opt/chordflask/.venvs/chordflask`, Vamp-Plugins in `~chordflask/.vamp` | systemd `chordflask`, Port 5000 |
 | Piano Trainer (statisch) | Build unter `/var/www/klavierstudio/trainer/` | nginx, unter `/trainer/` |
-| Startseite | `/var/www/klavierstudio/index.html` | nginx, `/` |
+| Upload-Service | `/opt/klavierstudio-upload/klavierstudio-upload.py` (nur Python-Stdlib, MP3/MP4/WebM, max. 300 MB/Datei, CORS für Startseite) | systemd `klavierstudio-upload`, Port 5001 |
+| Startseite | `/var/www/klavierstudio/index.html` – App-Karten, Upload (Drag & Drop) und Schritt-für-Schritt-Anleitung mit FAQ | nginx, `/` |
 | Musikordner | `/srv/music` (eigene MP3/MP4/WebM) | Analyse landet in `/srv/music/.chordflask/` |
 
 ## Nutzung
@@ -73,7 +94,8 @@ Unprivilegierter LXC, DHCP. Die Installation dauert je nach Internetverbindung
 
 ## Hinweise
 
-- Beide Oberflächen haben **keine Authentifizierung** – nur im LAN/VPN betreiben.
+- Alle Oberflächen inklusive Upload haben **keine Authentifizierung** – nur im LAN/VPN betreiben.
+  Der Upload akzeptiert nur MP3/MP4/WebM und schreibt ausschließlich in `/srv/music`.
 - ChordFlask analysiert nur Dateien, die im Musikordner liegen (keine YouTube-Links).
   Die Erkennung ist eine Hilfe zum Nachspielen, kein Garantie-Transkript; falsch erkannte
   Akkorde lassen sich in der Oberfläche korrigieren.

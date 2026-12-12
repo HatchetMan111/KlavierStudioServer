@@ -8,100 +8,263 @@
 <style>
   :root{
     --bg:#12141a; --panel:#1b1f29; --panel2:#232936; --text:#f2f4f8;
-    --muted:#a7b0c2; --accent:#ffd166; --accent2:#7dd3fc; --line:#333b4f;
-    --radius:18px;
+    --muted:#a7b0c2; --accent:#ffd166; --accent2:#7dd3fc; --ok:#86efac; --err:#fca5a5;
+    --line:#333b4f; --radius:18px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
   body{min-height:100svh;display:flex;flex-direction:column}
   header{padding:22px 18px 6px;text-align:center}
-  header h1{margin:0;font-size:clamp(26px,6vw,40px);letter-spacing:.2px}
-  header p{margin:8px auto 0;color:var(--muted);max-width:640px;line-height:1.45;font-size:clamp(14px,3.8vw,16px)}
+  header h1{margin:0;font-size:clamp(26px,6vw,40px)}
+  header p{margin:8px auto 0;color:var(--muted);max-width:680px;line-height:1.45;font-size:clamp(14px,3.8vw,16px)}
   .wrap{width:100%;max-width:960px;margin:0 auto;padding:18px 16px 28px;flex:1}
   .cards{display:grid;grid-template-columns:1fr;gap:14px}
   @media (min-width:720px){ .cards{grid-template-columns:1fr 1fr} }
   .card{background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid var(--line);border-radius:var(--radius);padding:20px;
-    text-decoration:none;color:var(--text);display:block;min-height:150px}
+    text-decoration:none;color:var(--text);display:block}
   .card:active{transform:scale(.99)}
-  .card .icon{font-size:38px;line-height:1}
+  .card .icon{font-size:34px;line-height:1}
   .card h2{margin:10px 0 6px;font-size:21px}
   .card p{margin:0;color:var(--muted);line-height:1.5;font-size:15px}
-  .card .go{display:inline-block;margin-top:14px;font-weight:700;color:#0d1117;
+  .go{display:inline-block;margin-top:14px;font-weight:700;color:#0d1117;
     background:var(--accent);padding:10px 16px;border-radius:999px;font-size:15px}
-  .card.blue .go{background:var(--accent2)}
-  .steps{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 20px;margin-top:16px}
-  .steps h3{margin:0 0 10px;font-size:17px}
-  .steps ol{margin:0;padding-left:22px;color:var(--muted);line-height:1.65;font-size:15px}
+  .blue .go{background:var(--accent2)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;margin-top:16px}
+  .panel h2{margin:0 0 6px;font-size:20px}
+  .panel .sub{color:var(--muted);line-height:1.55;font-size:15px;margin:0 0 14px}
+  /* Upload */
+  #dropzone{border:2px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;
+    color:var(--muted);cursor:pointer;font-size:16px;line-height:1.5;background:#141824}
+  #dropzone.over{border-color:var(--accent2);color:var(--text);background:#16202e}
+  #dropzone b{color:var(--text)}
+  #fileinput{display:none}
+  .upbtn{display:inline-block;margin-top:14px;background:var(--accent);color:#0d1117;border:0;
+    border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px;cursor:pointer}
+  #upstatus{margin-top:12px;line-height:1.6;font-size:15px;min-height:1.2em}
+  #upstatus .ok{color:var(--ok)} #upstatus .err{color:var(--err)}
+  #upstatus a{color:var(--accent2);font-weight:700}
+  /* Anleitung */
+  .steps{counter-reset:step;margin:0;padding:0;list-style:none}
+  .steps li{counter-increment:step;position:relative;padding:14px 0 14px 52px;
+    border-top:1px solid var(--line);line-height:1.6;font-size:15px;color:var(--muted)}
+  .steps li:first-child{border-top:0}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:12px;width:36px;height:36px;
+    border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
   .steps b{color:var(--text)}
-  .hint{margin-top:14px;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .steps code{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+    font-size:13px;color:var(--text)}
+  details{border-top:1px solid var(--line);padding:12px 0}
+  details:first-of-type{border-top:0}
+  summary{cursor:pointer;font-weight:700;font-size:15px}
+  details p,details li{color:var(--muted);line-height:1.6;font-size:14.5px}
+  details ul{margin:8px 0 0;padding-left:20px}
   footer{padding:14px 18px 22px;text-align:center;color:var(--muted);font-size:13px}
-  kbd{background:#0d1117;border:1px solid var(--line);border-bottom-width:2px;
-    border-radius:6px;padding:1px 6px;font-size:12.5px;color:var(--text)}
 </style>
 </head>
 <body>
 <header>
   <h1>🎹 KlavierStudio</h1>
-  <p>Zwei Werkzeuge, ein Ablauf: Song analysieren, Akkorde üben, dann mitspielen.
-     Läuft auf Handy, Tablet und Desktop – einfach hier die passende App antippen.</p>
+  <p>Von der Datei zum gespielten Song: <b style="color:var(--text)">hochladen → analysieren →
+     Akkorde üben → mitspielen</b>. Alles auf Handy, Tablet und Desktop – ohne Installation.</p>
 </header>
 
 <div class="wrap">
-  <div class="cards">
-    <a class="card" href="/trainer/" id="trainer-link">
+
+  <!-- ═══ 1 · Song hochladen ═══ -->
+  <section class="panel" id="upload-panel">
+    <h2>1 · Song hochladen</h2>
+    <p class="sub">Datei hierher ziehen oder antippen und wählen (MP3, MP4 oder WebM).
+       Sie landet direkt im Musikordner des Servers – kein Kabel, kein Dateimanager nötig.</p>
+    <div id="dropzone" role="button" tabindex="0">
+      🎵 <b>Dateien hierher ziehen</b><br>oder antippen zum Auswählen<br>
+      <small>Mehrere Dateien möglich · max. 300 MB pro Datei</small>
+    </div>
+    <input type="file" id="fileinput" accept=".mp3,.mp4,.webm,audio/*,video/*" multiple>
+    <div id="upstatus"></div>
+  </section>
+
+  <!-- ═══ Die beiden Apps ═══ -->
+  <div class="cards" style="margin-top:16px">
+    <a class="card" href="/trainer/">
       <div class="icon">🎹</div>
       <h2>Piano Trainer üben</h2>
-      <p>Akkorde, Tonleitern und Quinten üben, bis sie sitzen. Die Tasten leuchten auf –
-         am echten Klavier nachspielen (USB-MIDI/Bluetooth) oder mit Touch spielen.
-         Quiz-Modus inklusive.</p>
-      <span class="go">Akkorde üben →</span>
+      <p>Akkorde, Tonleitern, Quinten, Quiz. Die Tasten leuchten auf –
+         am echten Klavier nachspielen (USB/Bluetooth-MIDI) oder aufs Touch-Klavier tippen.</p>
+      <span class="go">Zum Üben →</span>
     </a>
 
     <a class="card blue" href="#" id="chordflask-link">
       <div class="icon">🎵</div>
-      <h2>ChordFlask: Songs analysieren</h2>
-      <p>Eigene Lieder hochlegen, Akkordfolge mit Takt-Raster erkennen lassen,
-         transponieren und im Playback mitspielen. A/B-Loop für schwere Stellen.</p>
-      <span class="go">Song laden →</span>
+      <h2>ChordFlask: Analysieren &amp; Mitspielen</h2>
+      <p>Song öffnen, Akkordfolge im Takt-Raster ablesen, transponieren,
+         schwierige Stellen mit A/B-Loop wiederholen.</p>
+      <span class="go">Zu den Songs →</span>
     </a>
   </div>
 
-  <div class="steps">
-    <h3>So lernst du einen Song</h3>
-    <ol>
-      <li><b>ChordFlask:</b> Song öffnen, Analyse laufen lassen, Akkordfolge ablesen – mit Transpose ggf. auf weiße Tasten (C, Am, F, G …) umschreiben.</li>
-      <li><b>Piano Trainer:</b> Diese Akkorde einzeln üben, bis die Finger sie blind finden. Modus <i>Chords</i>, Tonleiter z.B. C-Dur.</li>
-      <li><b>ChordFlask:</b> Song abspielen und mitspielen – die Akkorde laufen im Takt durchs Raster. Schwierige Stellen mit <b>A</b>/<b>B</b> markieren und loopen.</li>
+  <!-- ═══ 2-4 · Ablauf ═══ -->
+  <section class="panel">
+    <h2>2–4 · So wird daraus ein gespielter Song</h2>
+    <ol class="steps">
+      <li><b>Analysieren (ChordFlask):</b> Oben hochgeladene Datei in ChordFlask öffnen –
+        dazu in der ChordFlask-Oberfläche den Wurzelordner (<code>Roots</code>) wählen,
+        den Musikordner öffnen und die Datei anklicken. Die Analyse startet automatisch;
+        erst wenn der Status „fertig“ zeigt, auf Play drücken.</li>
+      <li><b>Akkordfolge lesen:</b> Die Akkorde laufen im Takt-Raster mit. Passt die
+        Tonart nicht zu deinen Fingern, stell <b>Transpose</b> so ein, dass nur noch
+        weiße Tasten übrig sind (z.&nbsp;B. C, Am, F, G). Einzelne falsch erkannte
+        Akkorde kannst du per <b>Edit</b> korrigieren.</li>
+      <li><b>Akkorde üben (Piano Trainer):</b> Tonleiter <code>C-Dur</code> und Modus
+        <code>Chords</code> wählen. Der Trainer leuchtet dir nacheinander jeden Akkord auf –
+        spiel ihn am Klavier nach, bis du ihn blind findest. Danach gern <b>Hard Mode</b>
+        einschalten (Vorschau aus, auswendig spielen).</li>
+      <li><b>Mitspielen (ChordFlask):</b> Song abspielen und zur Akkord-Anzeige spielen.
+        Schwere Stellen: <b>A</b> am Anfang und <b>B</b> am Ende setzen, Loop aktivieren,
+        langsam wiederholen. 20 Minuten täglich schlagen einmal pro Woche.</li>
     </ol>
-  </div>
+  </section>
 
-  <div class="hint">
-    <b>Hinweise:</b> E-Piano per USB-C-Adapter oder Bluetooth ans Handy stecken und Seite in
-    <b>Chrome (Android)</b> öffnen – dann hört die App deine Tasten über Web MIDI
-    (dafür wird eine HTTPS-Adresse gebraucht, z.&nbsp;B. über Tailscale). Ohne Klavier geht's
-    auch: Piano Trainer hat ein spielbares Bildschirm-Klavier. Musikdateien für ChordFlask
-    liegen im Ordner <code>/srv/music</code> auf dem Server.
-  </div>
+  <!-- ═══ Geräte ═══ -->
+  <section class="panel">
+    <h2>Handy, Tablet &amp; echtes Klavier</h2>
+    <p class="sub"><b style="color:var(--text)">Ohne Hardware:</b> Der Piano Trainer hat ein
+       spielbares Bildschirm-Klavier (Tippen/Maus/Computertastatur) – einfach loslegen.</p>
+    <p class="sub"><b style="color:var(--text)">Mit E-Piano:</b> Klavier per USB-C-Adapter oder
+       Bluetooth ans Gerät stecken, dann den Piano Trainer in <b>Chrome (Android)</b> öffnen
+       und die MIDI-Berechtigung erlauben. Wichtig: Web MIDI braucht eine
+       <b>HTTPS</b>-Adresse – die normale LAN-Adresse (http://…) reicht dafür nicht.
+       Lösung z.&nbsp;B. Tailscale Serve auf die Ports 80 und 5000 legen.
+       Auf dem iPhone (Safari) geht das Touch-Klavier, externes MIDI leider nicht.</p>
+    <p class="sub"><b style="color:var(--text)">Akustisches Klavier:</b> Hat keine MIDI-Verbindung –
+       der Trainer hört nicht über das Mikrofon zu. Üben geht dann über das Touch-Klavier
+       oder du spielst die Akkorde frei nach, während sie im Trainer aufleuchten,
+       und spielst Songs mit ChordFlask einfach mit.</p>
+  </section>
+
+  <!-- ═══ Hilfe ═══ -->
+  <section class="panel">
+    <h2>Hilfe &amp; häufige Fragen</h2>
+
+    <details>
+      <summary>Mein Song wird in ChordFlask nicht analysiert</summary>
+      <ul>
+        <li>Nur <b>MP3, MP4, WebM</b> werden unterstützt (kein WAV/FLAC/OGG – ggf. konvertieren).</li>
+        <li>Die Datei muss im <b>Musikordner des Servers</b> liegen – hier oben hochladen, dann in ChordFlask den Ordner über <i>Roots</i> öffnen.</li>
+        <li>Nach dem Öffnen startet die Analyse automatisch; erst bei Status „fertig“ abspielen.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Der Piano Trainer gibt keinen Ton von sich</summary>
+      <ul>
+        <li>Einmal kurz aufs Bildschirm-Klavier tippen (Browser erlauben Audio erst nach Berührung).</li>
+        <li>Die Klänge werden einmalig aus dem Netz geladen – ohne Internet bleibt es stumm. Danach läuft alles lokal.</li>
+        <li>Im Trainer in den Einstellungen prüfen: nicht „stumm“ eingestellt.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Mein E-Piano wird nicht erkannt</summary>
+      <ul>
+        <li>Klavier <b>vor</b> dem Öffnen der Seite verbinden (USB/Bluetooth), dann Seite neu laden und MIDI-Erlaubnis erteilen.</li>
+        <li>Chrome (Android) oder Desktop-Chrome nutzen; Firefox/Safari können kein Web MIDI.</li>
+        <li>HTTPS-Adresse verwenden (z.&nbsp;B. Tailscale Serve) – über die reine LAN-IP per http geht Web MIDI nicht.</li>
+        <li>Bei mehreren MIDI-Geräten in den Trainer-Einstellungen das richtige Gerät auswählen.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>ChordFlask erkennt einen Akkord falsch</summary>
+      <ul>
+        <li>Normal bei dichten/dunklen Mixen. In ChordFlask pausieren, <b>Edit</b> wählen, Stelle antippen und richtigen Akkord eintragen – die Korrektur bleibt gespeichert.</li>
+        <li>Mit <b>Transpose</b> kannst du die Anzeige in eine für dich passende Tonart schieben, ohne die Datei zu verändern.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Ich will Songs lieber per Kabel/Dateimanager hochlegen</summary>
+      <p>Kein Problem: Die Dateien liegen im Ordner <code>/srv/music</code> auf dem Server
+         (im LXC). Per <code>pct push</code> vom Proxmox-Host oder per SCP geht das genauso –
+         der Upload oben ist nur der bequemste Weg vom Handy.</p>
+    </details>
+  </section>
+
 </div>
 
 <footer>KlavierStudio · ChordFlask + Piano Trainer auf einem LXC · Keine Cloud, keine Konten</footer>
 
 <script>
-  // ChordFlask läuft auf Port 5000 desselben Hosts – Link dynamisch bauen,
-  // damit es mit DHCP-IP, Hostname oder Tailscale-Name gleichermaßen passt.
+  // Links zu ChordFlask (:5000) und Upload (:5001) dynamisch zum selben Host bauen.
   (function () {
-    var a = document.getElementById('chordflask-link');
-    if (!a) return;
-    var url;
-    if (window.location.protocol === 'https:' && !window.location.port) {
-      url = window.location.origin + '/chordflask/';
+    var proto = window.location.protocol, host = window.location.hostname;
+    var cf = document.getElementById('chordflask-link');
+    if (proto === 'https:' && !window.location.port) {
+      cf.href = window.location.origin + '/chordflask/';
     } else {
-      url = window.location.protocol + '//' + window.location.hostname + ':5000/';
+      cf.href = proto + '//' + host + ':5000/';
     }
-    a.href = url;
+  })();
+
+  // ── Upload (Drag & Drop + Auswahl) ────────────────────────────────────────
+  (function () {
+    var dz = document.getElementById('dropzone'),
+        input = document.getElementById('fileinput'),
+        status = document.getElementById('upstatus');
+    var uploadUrl = window.location.protocol + '//' + window.location.hostname + ':5001/upload';
+
+    function line(html, cls) {
+      var d = document.createElement('div');
+      if (cls) d.className = cls;
+      d.innerHTML = html;
+      status.appendChild(d);
+      return d;
+    }
+
+    async function upload(files) {
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        var row = line('⏳ Lade <b>' + f.name + '</b> …');
+        var fd = new FormData();
+        fd.append('file', f);
+        try {
+          var r = await fetch(uploadUrl, { method: 'POST', body: fd });
+          var j = await r.json();
+          if (r.ok && j.ok) {
+            row.innerHTML = '✅ <b>' + j.files[0].name + '</b> hochgeladen. ' +
+              'Jetzt in <a href="#" onclick="document.getElementById(\'chordflask-link\').click();return false;">ChordFlask öffnen</a> und analysieren.';
+            row.className = 'ok';
+          } else {
+            row.innerHTML = '❌ ' + (j.error || ('HTTP ' + r.status));
+            row.className = 'err';
+          }
+        } catch (err) {
+          row.innerHTML = '❌ Upload fehlgeschlagen: ' + err;
+          row.className = 'err';
+        }
+      }
+    }
+
+    dz.addEventListener('click', function () { input.click(); });
+    dz.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    });
+    input.addEventListener('change', function () {
+      if (input.files.length) upload(input.files);
+      input.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); });
+    });
+    dz.addEventListener('drop', function (e) {
+      if (e.dataTransfer.files.length) upload(e.dataTransfer.files);
+    });
   })();
 </script>
 </body>

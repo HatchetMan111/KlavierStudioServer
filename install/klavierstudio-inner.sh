@@ -162,8 +162,19 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 
+# ── 7. Upload-Service (Songs per Browser in den Musikordner) ───────────────
+msg_info "Upload-Service einrichten (Port 5001, Ziel: $MUSIC_DIR)"
+mkdir -p /opt/klavierstudio-upload
+cp "$SRC_DIR/upload/klavierstudio-upload.py" /opt/klavierstudio-upload/klavierstudio-upload.py
+chmod 0755 /opt/klavierstudio-upload/klavierstudio-upload.py
+cp "$SRC_DIR/systemd/klavierstudio-upload.service" /etc/systemd/system/klavierstudio-upload.service
+systemctl daemon-reload
+systemctl enable klavierstudio-upload.service >/dev/null 2>&1 || true
+systemctl restart klavierstudio-upload.service >/dev/null 2>&1 || true
+
 msg_ok "Installation abgeschlossen"
 echo "  Startseite:        http://<ct-ip>/"
 echo "  Piano Trainer:     http://<ct-ip>/trainer/"
 echo "  ChordFlask:        http://<ct-ip>:$CF_PORT/"
+echo "  Upload:            http://<ct-ip>:5001/  (oder über die Startseite)"
 echo "  Musikordner:       $MUSIC_DIR  (eigene MP3/MP4/WebM hier ablegen)"
