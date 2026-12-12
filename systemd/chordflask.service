@@ -1,0 +1,21 @@
+[Unit]
+Description=ChordFlask – Song analysieren, Akkorde im Takt anzeigen
+After=network.target
+
+[Service]
+Type=simple
+User=chordflask
+Group=chordflask
+WorkingDirectory=/opt/chordflask/repo
+Environment=HOME=/opt/chordflask
+Environment=CHORDFLASK_VENV=/opt/chordflask/.venvs/chordflask
+Environment=VAMP_PATH=/opt/chordflask/.vamp
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/chordflask/repo/scripts/chordflask --listen 0.0.0.0 --port 5000 --roots /srv/music
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
